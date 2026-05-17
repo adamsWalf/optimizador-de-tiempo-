@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onboarding | Configuración de Perfil</title>
+    <style>
+        :root {
+            --bg: #1e1e2f;
+            --panel: #2a2a40;
+            --text: #e0e0e0;
+            --accent: #3742fa;
+            --accent-hover: #5352ed;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .onboarding-card {
+            background: var(--panel);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s forwards ease-out;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 1.8em;
+        }
+
+        p {
+            color: #a4b0be;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #ced6e0;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #3f3f5a;
+            border-radius: 8px;
+            background: #1e1e2f;
+            color: white;
+            font-size: 1em;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--accent);
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .loader {
+            display: none;
+            margin-top: 15px;
+            color: #7bed9f;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="onboarding-card">
+        <h1>Configura tu Entorno ⚙️</h1>
+        <p>El algoritmo necesita conocer tus variables principales para optimizar tu tiempo.</p>
+
+        <form id="onboardingForm">
+            <div class="form-group">
+                <label for="nombre">Nombre o Alias</label>
+                <input type="text" id="nombre" placeholder="Ej. Pedro" pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+"
+                    title="Solo se permiten letras y espacios" required>
+            </div>
+
+            <div class="form-group">
+                <label for="edad">Edad</label>
+                <input type="number" id="edad" placeholder="Ej. 19" min="17" max="30" required>
+            </div>
+
+            <div class="form-group">
+                <label for="carrera">¿Qué estudias o qué quieres aprender?</label>
+                <select id="carrera" required>
+                    <option value="" disabled selected>Selecciona una opción...</option>
+                    <option value="software">Software</option>
+                    <option value="enfermeria">Enfermería</option>
+                    <option value="psicologia">Psicología</option>
+                    <option value="tecnologias de la informacion">Tecnologías de la Información</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="trabajo">¿Trabajas actualmente?</label>
+                <select id="trabajo" required>
+                    <option value="" disabled selected>Selecciona una opción...</option>
+                    <option value="no">No, solo estudio / entreno</option>
+                    <option value="medio">Sí, medio tiempo</option>
+                    <option value="completo">Sí, tiempo completo</option>
+                </select>
+            </div>
+
+            <button type="submit">Generar mi Panel</button>
+            <div class="loader" id="loader">Generando entorno... Redirigiendo...</div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('onboardingForm').addEventListener('submit', function (e) {
+            e.preventDefault(); // Evita que la página recargue
+
+            // 1. Capturar las variables
+            const perfil = {
+                nombre: document.getElementById('nombre').value,
+                edad: document.getElementById('edad').value,
+                carrera: document.getElementById('carrera').value,
+                trabajo: document.getElementById('trabajo').value
+            };
+
+            // 2. Guardar en la memoria del navegador (localStorage)
+            localStorage.setItem('perfilUsuario', JSON.stringify(perfil));
+
+            // 3. Simular procesamiento y redirigir
+            document.querySelector('button').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+
+            setTimeout(() => {
+                let destino = 'optimizador_de_tiempo_.html'; // Por defecto o software
+                if (perfil.carrera === 'enfermeria') destino = 'optimizador_de_tiempo_enfermeria.html';
+                if (perfil.carrera === 'psicologia') destino = 'optimizador_de_tiempo_psicologia.html';
+                if (perfil.carrera === 'tecnologias de la informacion') destino = 'optimizador_de_tiempo_tics.html';
+
+                window.location.href = destino;
+            }, 1500); // Pequeño delay de 1.5s para que se vea profesional
+        });
+    </script>
+</body>
+
+</html>

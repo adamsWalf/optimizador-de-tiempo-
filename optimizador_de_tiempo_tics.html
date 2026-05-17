@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimizador de Tiempo | TICs</title>
+    <style>
+        :root {
+            --bg: #1e1e2f;
+            --panel: #2a2a40;
+            --text: #e0e0e0;
+            --accent: #00d2d3;
+            /* Color específico para TICs */
+            --aca: #3742fa;
+            --lab: #ffa502;
+            --dep: #2ed573;
+            --soc: #ff4757;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin-top: 0;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .panel {
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            background: #3f3f5a;
+            color: white;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .time-group {
+            display: none;
+        }
+
+        .time-group.visible {
+            display: block;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-add {
+            background-color: var(--accent);
+            color: #1e1e2f;
+        }
+
+        .btn-add:hover {
+            background-color: #48dbfb;
+        }
+
+        .cat-box {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .cat-aca {
+            border-left: 5px solid var(--aca);
+        }
+
+        .cat-lab {
+            border-left: 5px solid var(--lab);
+        }
+
+        .cat-dep {
+            border-left: 5px solid var(--dep);
+        }
+
+        .cat-soc {
+            border-left: 5px solid var(--soc);
+        }
+
+        .task-item {
+            display: flex;
+            flex-direction: column;
+            background: #3f3f5a;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 6px;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .task-meta {
+            font-size: 0.8em;
+            color: #a4b0be;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: #1e1e2f;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .link-item {
+            display: block;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #3f3f5a;
+            color: #48dbfb;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .link-item:hover {
+            background: #4b4b6b;
+            transform: translateX(5px);
+        }
+
+        @media (max-width: 900px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Optimizador de TICs 💻</h1>
+        <p style="color: #a4b0be;">Clasificación inteligente de actividades para Tecnologías de la Información</p>
+    </header>
+
+    <div class="grid-container">
+        <!-- Columna 1: Artículos y Recursos -->
+        <div class="panel">
+            <h2>📰 Artículos y Recursos</h2>
+            <p style="color: #a4b0be; font-size: 0.9em;">Recomendaciones para estudiantes de TICs:</p>
+            <div id="recursos">
+                <a href="https://roadmap.sh/cyber-security" target="_blank" class="link-item">
+                    🛡️ <strong>Ciberseguridad:</strong> Roadmap y fundamentos para empezar en seguridad.
+                </a>
+                <a href="https://www.netacad.com/" target="_blank" class="link-item">
+                    🌐 <strong>Cisco Networking Academy:</strong> Cursos de redes y telecomunicaciones.
+                </a>
+                <a href="https://aws.amazon.com/es/training/" target="_blank" class="link-item">
+                    ☁️ <strong>AWS Training:</strong> Fundamentos de Cloud Computing y servidores.
+                </a>
+                <a href="https://www.freecodecamp.org/es/" target="_blank" class="link-item">
+                    👨‍💻 <strong>freeCodeCamp:</strong> Prácticas de programación y bases de datos.
+                </a>
+                <a href="https://developer.mozilla.org/es/" target="_blank" class="link-item">
+                    📚 <strong>MDN Web Docs:</strong> Documentación web esencial.
+                </a>
+            </div>
+        </div>
+
+        <!-- Columna 2: Ingresar Tarea -->
+        <div class="panel">
+            <h2>📝 Ingresar Actividad</h2>
+            <label>¿Qué vas a hacer?</label>
+            <input type="text" id="nombre" placeholder="Ej. Estudiar redes, Jugar videojuegos, Examen...">
+
+            <label>¿Para qué día es?</label>
+            <input type="date" id="fecha" onchange="verificarFecha()">
+
+            <div class="time-group" id="grupo-hora">
+                <label>Hora (Requerida porque es pronto):</label>
+                <input type="time" id="hora">
+            </div>
+
+            <button class="btn-add" onclick="agregarYClasificar()">Analizar y Agregar</button>
+            <p id="feedback" style="color: #ff4757; font-size: 0.9em; margin-top: 10px; display: none;"></p>
+        </div>
+
+        <!-- Columna 3: Agenda Inteligente -->
+        <div class="panel">
+            <h2>🧠 Agenda Inteligente</h2>
+            <div id="agenda-clasificada">
+                <p style="color: #a4b0be;">El algoritmo clasificará tu actividad, determinará su categoría e importancia
+                    basándose en lo que escribas y la cercanía de la fecha.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tareas = [];
+
+        const catNombres = {
+            'aca': 'Académico', 'lab': 'Laboral / TICs', 'dep': 'Deportivo', 'soc': 'Social / Diversión'
+        };
+
+        function verificarFecha() {
+            const fechaInput = document.getElementById('fecha').value;
+            const grupoHora = document.getElementById('grupo-hora');
+
+            if (!fechaInput) {
+                grupoHora.classList.remove('visible');
+                return;
+            }
+
+            const fechaTarea = new Date(fechaInput + 'T00:00:00'); // Evita desfase horario
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
+            // Diferencia en días
+            const diffTiempo = fechaTarea.getTime() - hoy.getTime();
+            const diffDias = Math.ceil(diffTiempo / (1000 * 3600 * 24));
+
+            if (diffDias <= 3 && diffDias >= 0) {
+                grupoHora.classList.add('visible');
+            } else {
+                grupoHora.classList.remove('visible');
+            }
+        }
+
+        function predecirCategoria(texto) {
+            texto = texto.toLowerCase();
+            if (/(estudiar|examen|tarea|proyecto|clase|exposición|investigar|repasar)/.test(texto)) return 'aca';
+            if (/(redes|programar|código|servidor|base de datos|cisco|aws|trabajar|soporte|mantenimiento|script|linux|router)/.test(texto)) return 'lab';
+            if (/(correr|gym|gimnasio|fútbol|entrenar|ejercicio|deporte|basquet)/.test(texto)) return 'dep';
+            if (/(cine|jugar|amigos|fiesta|salir|novia|novio|serie|película|descansar|comer|dormir)/.test(texto)) return 'soc';
+            return 'soc'; // Por defecto
+        }
+
+        function calcularImportancia(texto, diffDias) {
+            texto = texto.toLowerCase();
+            let baseImp = 5;
+
+            // Ajuste por palabras clave
+            if (/(examen|proyecto final|urgente|producción|caída|error crudo)/.test(texto)) baseImp += 4;
+            else if (/(tarea|estudiar|trabajar|soporte|programar)/.test(texto)) baseImp += 2;
+            else if (/(jugar|fiesta|cine|descansar)/.test(texto)) baseImp -= 2;
+
+            // Ajuste por cercanía (mientras menos días, más importante si es académico o laboral)
+            let cat = predecirCategoria(texto);
+            if (cat === 'aca' || cat === 'lab') {
+                if (diffDias <= 1) baseImp += 3;
+                else if (diffDias <= 3) baseImp += 2;
+                else if (diffDias > 7) baseImp -= 1;
+            }
+
+            // Limitar entre 1 y 10
+            return Math.max(1, Math.min(10, baseImp));
+        }
+
+        function agregarYClasificar() {
+            const nombre = document.getElementById('nombre').value.trim();
+            const fechaStr = document.getElementById('fecha').value;
+            const hora = document.getElementById('hora').value;
+            const feedback = document.getElementById('feedback');
+
+            if (!nombre || !fechaStr) {
+                feedback.textContent = "Por favor ingresa qué vas a hacer y la fecha.";
+                feedback.style.display = 'block';
+                return;
+            }
+
+            const fechaTarea = new Date(fechaStr + 'T00:00:00');
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
+            const diffTiempo = fechaTarea.getTime() - hoy.getTime();
+            const diffDias = Math.ceil(diffTiempo / (1000 * 3600 * 24));
+
+            if (diffDias < 0) {
+                feedback.textContent = "La fecha no puede estar en el pasado.";
+                feedback.style.display = 'block';
+                return;
+            }
+
+            if (diffDias <= 3 && !hora) {
+                feedback.textContent = "Para actividades en 3 días o menos, la hora es obligatoria.";
+                feedback.style.display = 'block';
+                return;
+            }
+
+            feedback.style.display = 'none';
+
+            // Algoritmo predictivo
+            const categoria = predecirCategoria(nombre);
+            const importancia = calcularImportancia(nombre, diffDias);
+
+            tareas.push({
+                nombre,
+                fecha: fechaStr,
+                hora: hora || 'No definida',
+                diasRestantes: diffDias,
+                categoria,
+                importancia
+            });
+
+            // Limpiar form
+            document.getElementById('nombre').value = '';
+            document.getElementById('fecha').value = '';
+            document.getElementById('hora').value = '';
+            document.getElementById('grupo-hora').classList.remove('visible');
+
+            renderizarAgenda();
+        }
+
+        function renderizarAgenda() {
+            const contenedor = document.getElementById('agenda-clasificada');
+            if (tareas.length === 0) return;
+
+            // Ordenar: primero por importancia (descendente), luego por días restantes (ascendente)
+            tareas.sort((a, b) => {
+                if (b.importancia !== a.importancia) {
+                    return b.importancia - a.importancia;
+                }
+                return a.diasRestantes - b.diasRestantes;
+            });
+
+            let html = '';
+            const categoriasUnicas = [...new Set(tareas.map(t => t.categoria))];
+
+            categoriasUnicas.forEach(cat => {
+                html += `<div class="cat-box cat-${cat}">`;
+                html += `<h3 style="margin-bottom: 10px;">${catNombres[cat]}</h3>`;
+
+                const tareasCat = tareas.filter(t => t.categoria === cat);
+                tareasCat.forEach(t => {
+                    let tiempoTxt = t.diasRestantes === 0 ? 'Hoy' : `En ${t.diasRestantes} día(s)`;
+                    html += `
+                        <div class="task-item">
+                            <div class="task-header">
+                                <strong>${t.nombre}</strong>
+                                <span class="badge">Prioridad: ${t.importancia}</span>
+                            </div>
+                            <div class="task-meta">
+                                📅 ${t.fecha} | 🕒 ${t.hora} | ⏳ ${tiempoTxt}
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            });
+
+            contenedor.innerHTML = html;
+        }
+    </script>
+</body>
+
+</html>

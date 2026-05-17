@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizador y Mini-Clases de Productividad</title>
+    <style>
+        :root {
+            --bg: #1e1e2f;
+            --panel: #2a2a40;
+            --text: #e0e0e0;
+            --accent: #ff4757;
+            --aca: #3742fa;
+            --lab: #ffa502;
+            --dep: #2ed573;
+            --soc: #1e90ff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            margin-top: 0;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .panel {
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Formulario */
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            background: #3f3f5a;
+            color: white;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .time-group {
+            display: none;
+        }
+
+        .time-group.visible {
+            display: block;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-add {
+            background-color: var(--accent);
+            color: white;
+            font-size: 1em;
+        }
+
+        .btn-add:hover {
+            background-color: #ff6b81;
+        }
+
+        /* Categorías */
+        .cat-box {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .cat-aca {
+            border-left: 5px solid var(--aca);
+        }
+
+        .cat-lab {
+            border-left: 5px solid var(--lab);
+        }
+
+        .cat-dep {
+            border-left: 5px solid var(--dep);
+        }
+
+        .cat-soc {
+            border-left: 5px solid var(--soc);
+        }
+
+        .task-item {
+            display: flex;
+            flex-direction: column;
+            background: #3f3f5a;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 6px;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .task-meta {
+            font-size: 0.8em;
+            color: #a4b0be;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        /* Acordeones de Lecciones */
+        details.lesson-card {
+            background: #3f3f5a;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        details.lesson-card summary {
+            padding: 15px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            background: #4b4b6b;
+            color: #7bed9f;
+            outline: none;
+            transition: background 0.2s;
+        }
+
+        details.lesson-card summary:hover {
+            background: #5c5c7d;
+        }
+
+        .lesson-content {
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .lesson-content h4 {
+            color: #ffb8b8;
+            margin-bottom: 10px;
+        }
+
+        .lesson-content code {
+            background: #1e1e2f;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #ff9f43;
+        }
+
+        .quiz-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #7bed9f;
+        }
+
+        @media (max-width: 900px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Algoritmo Voraz y Academia Integrada</h1>
+        <p style="color: #a4b0be;">Organiza tu tiempo y aprende dentro de la misma plataforma</p>
+    </header>
+
+    <div class="grid-container">
+
+        <!-- Columna 1: Ingresar Tarea -->
+        <div class="panel">
+            <h2>📝 Ingresar Tarea</h2>
+            <label>¿Qué debes hacer?</label>
+            <input type="text" id="nombre" placeholder="Ej. Tarea de cálculo, Estudiar POO...">
+
+            <label>¿Para qué día es?</label>
+            <input type="date" id="fecha" onchange="verificarFecha()">
+
+            <div class="time-group" id="grupo-hora">
+                <label>Hora (Requerida porque es a corto plazo):</label>
+                <input type="time" id="hora">
+            </div>
+
+            <button class="btn-add" onclick="agregarYClasificar()">⚡ Analizar y Agregar</button>
+            <p id="feedback"
+                style="font-size: 1em; font-weight: bold; margin-top: 15px; display: none; padding: 10px; border-radius: 8px;">
+            </p>
+        </div>
+
+        <!-- Columna 2: Agenda Inteligente -->
+        <div class="panel">
+            <h2>🗂️ Agenda Clasificada</h2>
+            <div id="agenda-clasificada">
+                <p style="color: #a4b0be;">Agrega una tarea. Si es una "tarea", ¡recibirás un mensaje especial!</p>
+            </div>
+        </div>
+
+        <!-- Fila Inferior: Mini-Clases -->
+        <div class="panel full-width">
+            <h2>📚 Mini-Clases y Recursos Interactivos</h2>
+            <p style="color: #a4b0be; margin-bottom: 20px;">Aprende conceptos clave para tus tareas académicas y de
+                programación aquí mismo:</p>
+
+            <!-- Matemáticas -->
+            <details class="lesson-card">
+                <summary>📐 Matemáticas: Ecuaciones Lineales y Funciones</summary>
+                <div class="lesson-content">
+                    <h4>Ecuaciones Lineales</h4>
+                    <p>Una ecuación lineal tiene la forma <code>y = mx + b</code>. La <strong>m</strong> es la pendiente
+                        (inclinación) y la <strong>b</strong> es la intersección en Y (donde cruza el eje vertical).</p>
+                    <p><strong>Ejemplo resuelto:</strong> Queremos resolver <code>2x + 4 = 10</code>.</p>
+                    <ol>
+                        <li>Restamos 4 de ambos lados: <code>2x = 6</code>.</li>
+                        <li>Dividimos entre 2: <code>x = 3</code>.</li>
+                    </ol>
+
+                    <h4>Funciones Gráficas</h4>
+                    <p>Una función es como una máquina: metes un valor (x) y sale otro (y). Si graficamos todos los
+                        puntos (x, y) de una ecuación lineal, obtendremos una línea recta perfecta.</p>
+
+                    <div class="quiz-box">
+                        <strong>🧠 Ponte a prueba:</strong>
+                        <p>Si la función es <code>y = 3x - 2</code>, ¿cuánto vale <code>y</code> cuando
+                            <code>x = 4</code>?</p>
+                        <button onclick="alert('¡Correcto!\n\ny = 3(4) - 2\ny = 12 - 2\ny = 10')"
+                            style="width: auto; padding: 8px 15px; background: #2ed573; color: #1e1e2f;">Revelar
+                            Respuesta</button>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Programación -->
+            <details class="lesson-card">
+                <summary>💻 Programación: Programación Orientada a Objetos (POO)</summary>
+                <div class="lesson-content">
+                    <p>La <strong>POO</strong> es un paradigma de programación que modela el mundo real creando
+                        "objetos".</p>
+                    <ul>
+                        <li><strong>Clase:</strong> Es el plano o molde (ej. <code>Perro</code>).</li>
+                        <li><strong>Objeto:</strong> Es la creación a partir del molde (ej. un perro llamado
+                            "Firulais").</li>
+                        <li><strong>Atributos:</strong> Las variables del objeto (raza, color, edad).</li>
+                        <li><strong>Métodos:</strong> Las funciones del objeto (ladrar, comer).</li>
+                    </ul>
+                    <h4>Ejemplo Clásico en Python:</h4>
+                    <pre style="background: #1e1e2f; padding: 15px; border-radius: 6px; overflow-x: auto;">
+class Perro:
+    # Constructor (inicializa los atributos)
+    def __init__(self, nombre, raza):
+        self.nombre = nombre
+        self.raza = raza
+    
+    # Método
+    def ladrar(self):
+        print(f"{self.nombre} dice: ¡Guau guau!")
+
+# Crear un objeto
+mi_perro = Perro("Firulais", "Labrador")
+mi_perro.ladrar()</pre>
+                </div>
+            </details>
+
+            <!-- Inglés -->
+            <details class="lesson-card">
+                <summary>🇬🇧 Inglés: Uso de 'Him' y Verbos Irregulares</summary>
+                <div class="lesson-content">
+                    <h4>Pronombre de Objeto: "Him"</h4>
+                    <p>En inglés, los pronombres cambian dependiendo de si son el <em>sujeto</em> (quien hace la acción)
+                        o el <em>objeto</em> (quien recibe la acción).</p>
+                    <p><strong>He</strong> = Él (Sujeto) <br><strong>Him</strong> = A él / Lo (Objeto)</p>
+                    <ul>
+                        <li><span style="color: #ff4757;">❌ Incorrecto:</span> I talked to he. (Hablé con él)</li>
+                        <li><span style="color: #2ed573;">✅ Correcto:</span> I talked to <strong>him</strong>.</li>
+                        <li><span style="color: #2ed573;">✅ Correcto:</span> She loves <strong>him</strong>. (Ella lo
+                            ama).</li>
+                    </ul>
+
+                    <h4>Verbos Irregulares Clave</h4>
+                    <p>Son los verbos que en pasado no terminan en "-ed". Tienes que memorizarlos.</p>
+                    <table
+                        style="width: 100%; border-collapse: collapse; margin-top: 10px; background: rgba(0,0,0,0.1); border-radius: 8px;">
+                        <tr style="background: #4b4b6b;">
+                            <th style="padding: 10px; text-align: left;">Presente (V1)</th>
+                            <th style="padding: 10px; text-align: left;">Pasado (V2)</th>
+                            <th style="padding: 10px; text-align: left;">Participio (V3)</th>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #3f3f5a;">
+                            <td style="padding: 10px;">Go (Ir)</td>
+                            <td style="padding: 10px;">Went</td>
+                            <td style="padding: 10px;">Gone</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #3f3f5a;">
+                            <td style="padding: 10px;">See (Ver)</td>
+                            <td style="padding: 10px;">Saw</td>
+                            <td style="padding: 10px;">Seen</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #3f3f5a;">
+                            <td style="padding: 10px;">Take (Tomar)</td>
+                            <td style="padding: 10px;">Took</td>
+                            <td style="padding: 10px;">Taken</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px;">Write (Escribir)</td>
+                            <td style="padding: 10px;">Wrote</td>
+                            <td style="padding: 10px;">Written</td>
+                        </tr>
+                    </table>
+                </div>
+            </details>
+
+        </div>
+    </div>
+
+    <script>
+        let tareas = [];
+
+        const catNombres = {
+            'aca': 'Académico', 'lab': 'Laboral / Proyectos', 'dep': 'Deportivo', 'soc': 'Social / Diversión'
+        };
+
+        function verificarFecha() {
+            const fechaInput = document.getElementById('fecha').value;
+            const grupoHora = document.getElementById('grupo-hora');
+
+            if (!fechaInput) {
+                grupoHora.classList.remove('visible');
+                return;
+            }
+
+            const fechaTarea = new Date(fechaInput + 'T00:00:00');
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
+            // Diferencia en días
+            const diffTiempo = fechaTarea.getTime() - hoy.getTime();
+            const diffDias = Math.ceil(diffTiempo / (1000 * 3600 * 24));
+
+            if (diffDias <= 3 && diffDias >= 0) {
+                grupoHora.classList.add('visible');
+            } else {
+                grupoHora.classList.remove('visible');
+            }
+        }
+
+        function predecirCategoria(texto) {
+            texto = texto.toLowerCase();
+            if (/(estudiar|examen|tarea|matemáticas|inglés|lectura|cálculo|álgebra|aprender|poo)/.test(texto)) return 'aca';
+            if (/(programar|código|algoritmo|app|proyecto|trabajar|base de datos|sql|html|css|js)/.test(texto)) return 'lab';
+            if (/(correr|gym|gimnasio|fútbol|entrenar|ejercicio|deporte)/.test(texto)) return 'dep';
+            if (/(cine|jugar|amigos|fiesta|salir|película|descansar|dormir)/.test(texto)) return 'soc';
+            return 'soc'; // Por defecto
+        }
+
+        function calcularImportancia(texto, diffDias) {
+            texto = texto.toLowerCase();
+            let baseImp = 5;
+
+            // Ajuste por palabras clave
+            if (/(examen|proyecto final|urgente|entregar)/.test(texto)) baseImp += 4;
+            else if (/(tarea|estudiar|trabajar|programar)/.test(texto)) baseImp += 2;
+            else if (/(jugar|fiesta|cine|descansar)/.test(texto)) baseImp -= 2;
+
+            // Ajuste por cercanía
+            let cat = predecirCategoria(texto);
+            if (cat === 'aca' || cat === 'lab') {
+                if (diffDias <= 1) baseImp += 3;
+                else if (diffDias <= 3) baseImp += 2;
+                else if (diffDias > 7) baseImp -= 1;
+            }
+
+            // Limitar entre 1 y 10
+            return Math.max(1, Math.min(10, baseImp));
+        }
+
+        function agregarYClasificar() {
+            const nombre = document.getElementById('nombre').value.trim();
+            const fechaStr = document.getElementById('fecha').value;
+            const hora = document.getElementById('hora').value;
+            const feedback = document.getElementById('feedback');
+
+            // Reset feedback
+            feedback.style.display = 'none';
+            feedback.style.backgroundColor = 'transparent';
+            feedback.style.color = '#ff4757';
+
+            if (!nombre || !fechaStr) {
+                feedback.textContent = "Por favor ingresa qué vas a hacer y la fecha.";
+                feedback.style.display = 'block';
+                return;
+            }
+
+            const fechaTarea = new Date(fechaStr + 'T00:00:00');
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
+            const diffTiempo = fechaTarea.getTime() - hoy.getTime();
+            const diffDias = Math.ceil(diffTiempo / (1000 * 3600 * 24));
+
+            if (diffDias < 0) {
+                feedback.textContent = "La fecha no puede estar en el pasado.";
+                feedback.style.display = 'block';
+                return;
+            }
+
+            if (diffDias <= 3 && !hora) {
+                feedback.textContent = "Para actividades en 3 días o menos, debes establecer una hora.";
+                feedback.style.display = 'block';
+                return;
+            }
+
+            // --- REQUERIMIENTO ESPECIAL PARA "TAREA" ---
+            if (/\btarea(s)?\b/i.test(nombre)) {
+                feedback.innerHTML = "💡 ¡Hazla ahora mismo y te ayudo!<br><span style='font-size: 0.8em; font-weight: normal;'>Revisa las mini-clases de abajo si tienes dudas.</span>";
+                feedback.style.backgroundColor = '#ff4757';
+                feedback.style.color = '#fff';
+                feedback.style.display = 'block';
+            }
+
+            // Algoritmo predictivo
+            const categoria = predecirCategoria(nombre);
+            const importancia = calcularImportancia(nombre, diffDias);
+
+            tareas.push({
+                nombre,
+                fecha: fechaStr,
+                hora: hora || 'No definida',
+                diasRestantes: diffDias,
+                categoria,
+                importancia
+            });
+
+            // Limpiar form
+            document.getElementById('nombre').value = '';
+            document.getElementById('fecha').value = '';
+            document.getElementById('hora').value = '';
+            document.getElementById('grupo-hora').classList.remove('visible');
+
+            renderizarAgenda();
+        }
+
+        function renderizarAgenda() {
+            const contenedor = document.getElementById('agenda-clasificada');
+            if (tareas.length === 0) return;
+
+            // Ordenar: primero por importancia (descendente), luego por días restantes (ascendente)
+            tareas.sort((a, b) => {
+                if (b.importancia !== a.importancia) {
+                    return b.importancia - a.importancia;
+                }
+                return a.diasRestantes - b.diasRestantes;
+            });
+
+            let html = '';
+            const categoriasUnicas = [...new Set(tareas.map(t => t.categoria))];
+
+            categoriasUnicas.forEach(cat => {
+                html += `<div class="cat-box cat-${cat}">`;
+                html += `<h3 style="margin-bottom: 10px;">${catNombres[cat]}</h3>`;
+
+                const tareasCat = tareas.filter(t => t.categoria === cat);
+                tareasCat.forEach(t => {
+                    let tiempoTxt = t.diasRestantes === 0 ? 'Hoy' : `En ${t.diasRestantes} día(s)`;
+                    html += `
+                        <div class="task-item">
+                            <div class="task-header">
+                                <strong>${t.nombre}</strong>
+                                <span class="badge">Prioridad: ${t.importancia}</span>
+                            </div>
+                            <div class="task-meta">
+                                📅 ${t.fecha} | 🕒 ${t.hora} | ⏳ ${tiempoTxt}
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            });
+
+            contenedor.innerHTML = html;
+        }
+    </script>
+</body>
+
+</html>
